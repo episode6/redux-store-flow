@@ -63,6 +63,9 @@ class SideEffectOrderingTest {
     assertRelayedInReducedOrder()
   }
 
+  // A guard rather than a reproduction: this one also passes with a relay coroutine per action,
+  // because those coroutines all wait for the subscriptions and are then resumed in reverse,
+  // which this dispatcher reverses back.
   @Test fun testActionsDispatchedBeforeSubscriptionRelayedInReducedOrder() {
     val store = createStore()
 
