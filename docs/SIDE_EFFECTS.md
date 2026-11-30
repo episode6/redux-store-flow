@@ -56,6 +56,13 @@ fun setRedEffect() = SideEffect<TrafficLightState> {
 }
 ```
 
+#### Ordering guarantees
+
+- A side effect receives an action only after the reducer has processed it, so `currentState()` already reflects that action (and possibly later ones).
+- Side effects receive every action in exactly the order the reducer took them, on any dispatcher.
+- No action is relayed until every side effect is collecting `actions`, so actions dispatched right after the store is created are not missed. The relay waits for exactly one collector per side effect, so each side effect should collect `actions` once and keep collecting it: one that collects `actions` twice, or stops collecting, stalls the relay for all side effects.
+- A slow side effect never blocks the store: actions keep being reduced and queue up for the side effects.
+
 We then update our previous creator function to include a `SideEffectMiddleware` with these new side effects
 
 ```kotlin
