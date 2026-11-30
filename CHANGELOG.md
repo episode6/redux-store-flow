@@ -1,5 +1,9 @@
 # ChangeLog
 
+## v1.1.9 - Released 11/30/2026
+
+- Fix `SideEffectMiddleware` relaying actions to side effects out of order: each action was relayed from a coroutine of its own, so on a dispatcher that doesn't start coroutines in launch order (a multi-threaded one, or an unconfined one — `runStoreTest`'s default — when dispatches arrive from several threads) a side effect could receive action B before action A although the reducer took A first. A single coroutine fed by an unlimited channel now relays every action, so side effects receive actions in exactly the order they were reduced on any dispatcher. Actions were never lost, only reordered
+
 ## v1.1.8 - Released 08/16/2026
 
 - Release artifacts are now signed with a dedicated RSA 4096 signing subkey
